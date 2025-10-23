@@ -1,38 +1,98 @@
-# Databricks Solution Accelerator Template - MODIFY THIS README.md
+# Contextual Advertising
 
-[![Databricks](https://img.shields.io/badge/Databricks-Solution_Accelerator-FF3621?style=for-the-badge&logo=databricks)](https://databricks.com)
-[![Unity Catalog](https://img.shields.io/badge/Unity_Catalog-Enabled-00A1C9?style=for-the-badge)](https://docs.databricks.com/en/data-governance/unity-catalog/index.html)
-[![Serverless](https://img.shields.io/badge/Serverless-Compute-00C851?style=for-the-badge)](https://docs.databricks.com/en/compute/serverless.html)
+This repository provides a code base for building a Retrieval-Augmented Generation (RAG) agent on Databricks that can recommend optimal ad placement locations in movies based on user inquiries. The solution can be applied more broadly to contextual advertising use cases for any large corpus of media content (e.g., TV scripts, news articles, blogs, social media posts, etc.)
 
-## Installation Guidelines
+## 🎯 Project Overview
 
-1. Clone the project you'd like to run into your Databricks Workspace
+The contextual advertising agent is an AI-powered system that leverages Mosaic AI on Databricks to understand movie scripts and identify the best moments to insert advertising content.
 
-<img width="1726" height="677" alt="Screenshot 2025-07-23 at 11 05 25 AM" src="https://github.com/user-attachments/assets/55b1729f-ad07-420e-a271-843266abfb71" />
+### Architecture
 
-2. Open the Asset Bundle Editor in the Databricks UI
+![Ad Placement Architecture](./images/ad-placement-architecture.png)
 
-<img width="1120" height="665" alt="Screenshot 2025-07-23 at 11 06 12 AM" src="https://github.com/user-attachments/assets/d1f91256-eb8f-4456-8d88-c0a37b1bd4c5" />
+**1. Data Sources:** Movie scripts or media content stored in cloud storage or external systems
+- This code leverages a public dataset of movie scripts for ad placement
+- The solution can be generalized to work for other content, including TV scripts, blogs, news articles, audio/podcast transcripts, or other media content  
 
-3. Click on "Deploy"
+**2. Data Preprocessing:** Unstructured text is ingested, parsed, cleansed, and chunked. We then create embeddings from the processed text chunks and index them in a Databricks Vector Store.
 
-<img width="1523" height="902" alt="Screenshot 2025-07-23 at 11 09 37 AM" src="https://github.com/user-attachments/assets/9564cbdd-c5c5-4210-bf27-2b19e6efc85b" />
+**3. Agent Development:** Ad Placement agent leverages vector search retriever tool, LangGraph, MLflow, and LLM of choice (in this example we use a Claude model)
 
-4. Navigate to the Deployments tab in the Asset Bundle UI (🚀 icon) and click "Run" on the job available. This will run the notebooks from this project sequentially.
+**4. Agent Evaluation:** Agent quality continuously improves through LLM judges, custom judges, human feedback, and iterative development loop
 
-<img width="1527" height="880" alt="Screenshot 2025-07-23 at 11 10 13 AM" src="https://github.com/user-attachments/assets/0f612882-7123-449b-8349-1835bc59523c" />
+**5. Agent Deployment:** Agent Framework deploys agent to a Databricks model serving endpoint, governed, secured, and monitored through AI Gateway 
 
-## Contributing
+**6. App Usage:** Exposes Agent to end users through Databricks Apps or custom app; log all user feedback and logs back to Databricks for continuous quality improvement
 
-1. **git clone** this project locally
-2. Utilize the Databricks CLI to test your changes against a Databricks workspace of your choice
-3. Contribute to repositories with pull requests (PRs), ensuring that you always have a second-party review from a capable teammate
+## 📁 Project Structure
+
+```
+ad-placement-agent/
+├── 00_Movie_Dataset_Creation.ipynb    # Script scraping and dataset creation
+├── 01a_Data_Preparation.ipynb         # Data preprocessing and cleaning
+├── 01b_Data_Preparation_Images.ipynb  # Image processing for movie posters
+├── 02_Agent_Definition.ipynb          # RAG agent definition, configuration and deployment
+├── 03_Agent_Evaluation.ipynb          # Agent evaluation 
+├── requirements.txt                   # Centralized dependency management
+├── .gitignore                         # Git ignore patterns
+├── LICENSE                            # Project license
+├── images/
+│   └── ad-placement-architecture.png  # System architecture diagram
+├── resources/
+│   ├── 00-init.ipynb                  # Initialization notebook
+│   └── config                         # Configuration file
+└── mcp/                               # Model Context Protocol server implementation
+```
+
+## 📖 Usage
+
+### 1. Dataset Creation
+Run `00_Movie_Dataset_Creation.ipynb` to:
+- Fetch all movie scripts from IMSDb
+- Extract metadata (title, genre, rating, etc.)
+- Store data in Unity Catalog tables
+
+### 2. Data Preparation
+Execute the data preparation notebooks:
+- `01a_Data_Preparation.ipynb`: Process, clean, and chunk script data to build Vector Search Index
+- `01b_Data_Preparation_Images.ipynb`: Generate and index embeddings from movie posters - not used, but still available for extensions!
+
+### 3. Agent Definition
+Use `02_Agent_Definition.ipynb` to:
+- Define the RAG agent with vector search retrieval tool
+- Test agent with example prompt
+- Register and deploy the agent with MLflow and Unity Catalog [Agent Framework](https://docs.databricks.com/aws/en/generative-ai/agent-framework/author-agent)
+
+### 4. Evaluation & Deployment
+Run `03_Agent_Evaluation.ipynb` to:
+- Perform automated and human evaluations using MLflow 3.0 and [Agent Evaluation](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/)
+
+## 🎬 Example
+Once the agent is deployed, query the endpoint with a description of the advertisement you would like to place. Example below:
+
+```python
+# Example query to the deployed agent
+query = "When could I insert a commercial for a light-hearted basketball-themed comedy movie we want to promote for next summer?"
+
+# The agent will analyze movie scripts and return recommendations
+# based on scene context, genre, and timing
+```
+
+![Example response](./images/example-response.png)
 
 
-## 📄 Third-Party Package Licenses - FILL IN WITH YOUR PROJECT'S OPEN SOURCE PACKAGES + LICENSING
+## 🤝 Contributing
 
-&copy; 2025 Databricks, Inc. All rights reserved. The source in this project is provided subject to the Databricks License [https://databricks.com/db-license-source]. All included or referenced third party libraries are subject to the licenses set forth below.
+We're always open to improving this and any contributions! Please follow the below instructions or file an issue.
 
-| Package | License | Copyright |
-|---------|---------|-----------|
-| | | |
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+For more information, visit [Contributing](./CONTRIBUTING.md)
+
+## 📄 License
+
+This project is licensed under the terms of the [Databricks License](LICENSE.md).

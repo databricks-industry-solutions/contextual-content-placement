@@ -1,0 +1,19 @@
+embedding_model:
+  catalog: media_advertising
+  schema: contextual_advertising
+  model_name: clip
+embedding_endpoint_name: clip
+image_source:
+  catalog: media_advertising
+  schema: contextual_advertising
+  volume: movie_posters
+image_table:
+  catalog: media_advertising
+  schema: contextual_advertising
+  table: movie_posters_table
+vs_index:
+  catalog: media_advertising
+  schema: contextual_advertising
+  delta_sync_table: media_advertising.contextual_advertising.movie_poster_embeddings
+  index_name: movie_posters_vs
+  vs_endpoint: one-env-shared-endpoint-10
